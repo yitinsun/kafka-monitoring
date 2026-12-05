@@ -1,0 +1,34 @@
+AGENTS.md
+GATE2_APPROVAL.txt
+SDLC_AUDIT_LOG.json
+SDLC_METRICS.json
+├── .ai/greenfield/                 # binding generator specs (already written)
+│   ├── PRD.md
+│   ├── SYSTEM_DESIGN.md
+│   ├── TECH_STACK.md               # Java 21, Boot 3.3.5; React is specs/frontend
+│   ├── TESTING_PLAN.md
+│   ├── INSTRUCTIONS.md
+│   ├── ORCHESTRATION_MANIFEST.md
+│   ├── ORCHESTRATION_ARCHITECTURE.md
+│   └── KAFKA_MONITORING_SUMMARY.md
+├── .ai/scenarios/                  # earlier decision notes; specs/scenarios is the SDD index
+├── specs/
+│   ├── domain/
+│   │   └── glossary.md
+│   ├── contracts/
+│   │   └── openapi.yaml            # same paths and codes as .ai/greenfield/PRD.md
+│   ├── brownfield/                 # one playbook per change, after Gate 4
+│   │   └── 01-demo-ui.md           # [APPROVED: yitin]; client is frontend/
+│   ├── frontend/                   # React client; uses the OpenAPI contract
+│   │   ├── PRD.md                  # demo the APIs and show Kafka statistics
+│   │   ├── DESIGN.md               # two panels: API lab and usage board
+│   │   ├── TECH_STACK.md           # Node 24, React, TypeScript, Vite
+│   │   └── TESTING_PLAN.md
+│   └── scenarios/                  # evaluation indexes only
+│       ├── 01-greenfield.md
+│       ├── 02-brownfield.md
+│       └── 03-ambiguous.md         # options, v1 pick, halt — no tasks
+├── .assets/
+│   ├── SDD-Structure.txt           # this file
+│   └── SDD-Summary.md              # evaluation report; does not generate code
+└── src/                            # Java already present; frontend/ source is not
