@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: Kafka Monitoring API
+  version: 1.0.0
+  description: >
+    User status publish and read, plus the Actuator endpoints the demo panel
+    scrapes. Matches .ai/greenfield/PRD.md. No auth. No separate stats API.
+    The React client is specified in specs/frontend and is not this file.
+servers:
+  - url: http://localhost:8080
+    description: Local Spring Boot default
+tags:
+  - name: UserStatus
+    description: Publish and read the in-memory user status
+  - name: Actuator
+    description: Health and Prometheus text the statistics panel reads
+paths:
+  /api/users/{userId}/status:
+    put:
+      operationId: changeUserStatus
+      summary: Queue a user status event
+      tags: [UserStatus]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChange'
+            example:
+              status: ONLINE
+              reason: login
+      responses:
+        '202':
+          description: >
+            Accepted. The event was handed to the Kafka producer.
+            The body is empty. The read model may lag this call.
+        '400':
+          description: >
+            The body is not JSON or status is not a UserStatus name.
+            Spring Boot's default error JSON. This service does not define
+            its own error schema.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpringError'
+    get:
+      operationId: getUserStatus
+      summary: Read the latest applied status
+      tags: [UserStatus]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: The read model has an event for this user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserStatusEvent'
+        '404':
+          description: No applied event for this user yet. Empty body.
+  /actuator/health:
+    get:
+      operationId: health
+      summary: Process health
+      tags: [Actuator]
+      responses:
+        '200':
+          description: Health payload. The demo shows the status field.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /actuator/metrics:
+    get:
+      operationId: listMetrics
+      summary: List Micrometer meter names
+      tags: [Actuator]
+      responses:
+        '200':
+          description: Actuator metric index. The demo lists names; it does not add meters.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  names:
+                    type: array
+                    items:
+                      type: string
+  /actuator/prometheus:
+    get:
+      operationId: prometheus
+      summary: Prometheus text exposition
+      tags: [Actuator]
+      responses:
+        '200':
+          description: >
+            Prometheus text. The demo parses app_kafka_group_lag,
+            app_service_metric_ewma, app_service_metric_max, and the
+            app_kafka_e2e_latency timer family. Client lag series named
+            kafka_consumer_fetch_manager_records_lag may also be present.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: u42
+  schemas:
+    UserStatus:
+      type: string
+      enum: [ONLINE, AWAY, OFFLINE, SUSPENDED, DELETED]
+    StatusChange:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        reason:
+          type: string
+          example: login
+    UserStatusEvent:
+      type: object
+      required: [userId, status, occurredAt, version]
+      properties:
+        userId:
+          type: string
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        reason:
+          type: string
+          nullable: true
+        occurredAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+          description: Epoch milliseconds. A newer event must be strictly greater.
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          example: UP
+    SpringError:
+      type: object
+      description: Spring Boot default error body. Not a project type.
+      properties:
+        timestamp:
+          type: string
+        status:
+          type: integer
+        error:
+          type: string
+        path:
+          type: string

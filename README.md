@@ -8,11 +8,14 @@ Gate 2 is approved (`GATE2_APPROVAL.txt` = `[APPROVED: yitin]`). The Spring Boot
 
 ## Requirements
 
-* JDK **21** (`JAVA_HOME`)
+* JDK **21** (`JAVA_HOME`). On this machine: `C:\Program Files\Java\jdk-21.0.12.1`
 * Apache Maven 3.9+
 * Docker Desktop (broker compose)
+* Node.js **24** for the React demo in `frontend/`
 
 ## Tests
+
+Java, from the repo root. Embedded Kafka is used, so Docker can stay stopped.
 
 ```bash
 mvn test
@@ -20,12 +23,37 @@ mvn test
 
 JaCoCo fails the build if line coverage is below **80%**. Do not use `@Disabled` / `@Ignore`. Last green run: `mvn clean test` on JDK 21, 30 tests, **190 / 205 lines (92.68%)**.
 
-## Run
+React, from `frontend/`. `npm test` mocks `fetch` and does not start Kafka or Spring Boot.
 
 ```bash
-docker compose up -d          # single-node Kafka on localhost:9092
+npm test
+```
+
+Last green run: 9 tests passed.
+
+## Run
+
+Start the broker before the Spring Boot process. The app creates topics from `application.yml` at startup. If the broker is down, Kafka may auto-create those topics with one partition each.
+
+### 1. Kafka
+
+From the repo root:
+
+```bash
+docker compose up -d
+```
+
+`apache/kafka:3.8.0` listens on `localhost:9092`. The container name is `kafka-monitoring-kafka-1`. Stop it with `docker compose down`.
+
+### 2. Spring Boot
+
+A new terminal so `JAVA_HOME` is JDK 21 (`.vscode/settings.json` sets that for integrated terminals):
+
+```bash
 mvn spring-boot:run
 ```
+
+The API listens on `http://localhost:8080`.
 
 ```bash
 curl -X PUT localhost:8080/api/users/u42/status -H "Content-Type: application/json" -d "{\"status\":\"ONLINE\",\"reason\":\"login\"}"
@@ -33,12 +61,28 @@ curl localhost:8080/api/users/u42/status
 curl localhost:8080/actuator/prometheus | grep -E "app_kafka|app_service|kafka_consumer_fetch_manager_records_lag"
 ```
 
-Verify partitions and assignments:
+Partitions and consumer groups:
 
 ```bash
-docker exec -it <kafka-container> /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe
-docker exec -it <kafka-container> /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --all-groups
+docker exec -it kafka-monitoring-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe
+docker exec -it kafka-monitoring-kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --all-groups
 ```
+
+### 3. React demo
+
+From `frontend/`, once:
+
+```bash
+npm install
+```
+
+Then:
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173`. Vite proxies `/api` and `/actuator` to `http://localhost:8080`. The page publishes and reads user status, and the Kafka usage board scrapes Prometheus. Lag rows appear after the first poll (about 20 seconds). Gauge rows appear after the demo metric stream is consumed.
 
 ## Layout
 

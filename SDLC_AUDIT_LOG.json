@@ -55,5 +55,29 @@
     "upstream_dependency": "TESTING_PLAN.md",
     "upstream_dependency_hash": "ac6eb09cd7500592f47586674ddff5f9e0ada2b8c904ea0f90dbeafca8b04f51",
     "rationale": "Tests were already green. The 0.00 ratio was a missing execution file, not a coverage-bar change. Follow-up mvn clean test: 190/205 lines (92.68%), check passed."
+  },
+  {
+    "timestamp": "2026-12-04T23:35:00Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Added specs/contracts/openapi.yaml, specs/frontend (PRD, DESIGN, TECH_STACK, TESTING_PLAN), specs/domain/glossary.md, specs/brownfield/01-demo-ui.md, specs/scenarios, and .assets/SDD-Structure.txt plus SDD-Summary.md. No Java and no frontend/src.",
+    "upstream_dependency": "PRD.md",
+    "upstream_dependency_hash": "79be17d3f6c5af9650545cd5ae3533ca8008648f628c1198657f76d1338f5115",
+    "rationale": "The demo UI and the written HTTP contract must match the existing user-status and Actuator paths. Prometheus text is the statistics source. Coverage figures were not remeasured."
+  },
+  {
+    "timestamp": "2026-12-05T01:12:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Generated frontend/ from specs/frontend after [APPROVED: yitin] on specs/brownfield/01-demo-ui.md. npm test: 9 passed. npm run build succeeded. pom.xml and src/** were not edited.",
+    "upstream_dependency": "specs/frontend/PRD.md",
+    "upstream_dependency_hash": "3d0d4dbf75d562dc24b6ecb30690d731f6c49125585a2522847f36fb493c27ae",
+    "rationale": "The approved demo playbook authorizes the React client only. The page calls the existing status and Actuator paths and parses Prometheus for lag, service gauges, pipeline latency, and client lag when that series is present."
+  },
+  {
+    "timestamp": "2026-12-05T01:53:00Z",
+    "stage": "RELEASE",
+    "action_taken": "Updated README.md with start order: docker compose, mvn spring-boot:run on JDK 21, then npm run dev in frontend/. Named the Kafka container and noted that the broker must be up before the app creates topics.",
+    "upstream_dependency": "specs/frontend/TECH_STACK.md",
+    "upstream_dependency_hash": "43ecf1eced117b30a2de3de0f38545b9183afb99481bee12d80ca637b6decad3",
+    "rationale": "The run section listed only Compose and Maven. The demo client is now in frontend/ and needs Node 24, port 5173, and the proxy to port 8080."
   }
 ]
